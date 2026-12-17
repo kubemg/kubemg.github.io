@@ -1,0 +1,23 @@
+---
+import { solid } from './geometry'
+
+interface Props {
+  x: number
+  y: number
+  r: number
+  /** How thick the token is, as a share of its radius. */
+  depth?: number
+  tone?: 'lime' | 'bone' | 'moss' | 'deep' | 'sage' | 'amber' | 'rust'
+  class?: string
+}
+
+const { x, y, r, depth = 0.4, tone = 'bone', class: className } = Astro.props
+const shape = solid(x, y, r, r * depth)
+const soft = Math.max(1, r * 0.07)
+---
+
+<g class:list={['hex', `tone-${tone}`, className]} stroke-width={soft} stroke-linejoin="round">
+  <polygon class="base" points={shape.base}></polygon>
+  <polygon class="left" points={shape.left}></polygon>
+  <polygon class="front" points={shape.front}></polygon>
+</g>

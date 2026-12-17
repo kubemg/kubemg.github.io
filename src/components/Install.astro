@@ -1,0 +1,93 @@
+---
+import { links } from '../data/site'
+import Code from './Code.astro'
+
+const compose = `git clone https://github.com/kubemg/kubemg.git
+cd kubemg/deploy/compose
+docker compose up -d
+docker compose logs kubemg | grep -A6 'not configured yet'`
+
+const helm = `helm install kubemg oci://ghcr.io/kubemg/charts/kubemg \\
+  --namespace kubemg --create-namespace \\
+  --set publicURL=https://kubemg.example.com \\
+  --set postgresql.enabled=true \\
+  --set database.password=evaluation-only \\
+  --set service.type=LoadBalancer`
+
+const attach = 'kubectl apply -f https://kubemg.example.com/install/<ticket>/agent.yaml'
+
+const use = `kubemg login --server https://kubemg.example.com
+kubemg update-kubeconfig
+kubectl get pods`
+---
+
+<div class="install">
+  <h2>Try it in three steps</h2>
+  <ol>
+    <li>
+      <div class="words">
+        <h3>1. Run the server</h3>
+        <p>
+          One container and a PostgreSQL database. The last Docker command prints the administrator password,
+          once. A setup page asks for the rest.
+        </p>
+        <p>
+          Going live? Read the <a href={links.kubernetes}>Kubernetes guide</a>, or the{' '}
+          <a class="whole" href={links.airGapped}>air-gapped one</a>.
+        </p>
+      </div>
+      <div class="pick">
+        <fieldset>
+          <legend class="sr">Where to run it</legend>
+          <label><input type="radio" name="where" value="compose" checked />Docker Compose</label>
+          <label><input type="radio" name="where" value="helm" />Helm</label>
+        </fieldset>
+        <div class="compose"><Code text={compose} /></div>
+        <div class="helm"><Code text={helm} /></div>
+      </div>
+    </li>
+    <li>
+      <div class="words">
+        <h3>2. Attach a cluster</h3>
+        <p>
+          The console gives you this command with a ticket that works once. It adds one small
+          Deployment of about 7&nbsp;MB. No CRDs, no controllers, nothing to open in the firewall.
+        </p>
+      </div>
+      <Code text={attach} />
+    </li>
+    <li>
+      <div class="words">
+        <h3>3. Give somebody access</h3>
+        <p>
+          Pick a person, a cluster and a role in the console. On their laptop they sign in once and
+          go on using kubectl.
+        </p>
+      </div>
+      <Code text={use} />
+    </li>
+  </ol>
+</div>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .install { display: grid; gap: clamp(36px, 5vw, 64px); }
+  ol { display: grid; gap: clamp(40px, 5vw, 64px); }
+  li { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 24px clamp(32px, 6vw, 88px); align-items: start; }
+  .words { display: grid; gap: 12px; }
+  h3 { font-size: 1.5rem; letter-spacing: -0.02em; }
+  .pick { display: grid; gap: 12px; }
+  fieldset { display: flex; gap: 8px; }
+  label { position: relative; padding: 8px 16px; border-radius: var(--radius); border: 1.5px solid var(--line); font-weight: 620; font-size: 1rem; cursor: pointer; }
+  label:hover { border-color: var(--text); }
+  label:has(:checked) { background: var(--text); color: var(--page); border-color: var(--text); }
+  .whole { white-space: nowrap; }
+  label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 3px; }
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  .helm { display: none; }
+  .pick:has([value='helm']:checked) .helm { display: block; }
+  .pick:has([value='helm']:checked) .compose { display: none; }
+  @media (max-width: 860px) {
+    li { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

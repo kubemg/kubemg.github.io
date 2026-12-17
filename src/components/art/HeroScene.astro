@@ -1,0 +1,127 @@
+---
+import Hex from './Hex.astro'
+import Keeper from './Keeper.astro'
+import { corners, honeycomb, wall } from './geometry'
+
+const keeper = { x: 250, y: 318, r: 116 }
+const s = keeper.r / 34
+const hands = [-28, 0, 28].map((dy) => ({
+  x: keeper.x + (dy === 0 ? 61 : 63) * s,
+  y: keeper.y + dy * s,
+}))
+
+const clusters = [
+  { x: 656, y: 118, r: 25 },
+  { x: 694, y: 318, r: 30 },
+  { x: 636, y: 548, r: 25 },
+].map((c, i) => {
+  const cells = honeycomb(c.x, c.y, c.r)
+  const agent = cells.find((cell) => cell.deg === 180)!
+  const ring = c.r * 3.45
+  const port = c.x - ring * 0.866
+  const hand = hands[i]
+  const from = agent.x - c.r * 0.7
+  const plug = hand.x + 24
+  const bend = (port - plug) * 0.55
+  // The same curve seen from its own end, for the plug that rides on it.
+  const d = (ox: number, oy: number) =>
+    `M${(from - ox).toFixed(1)} ${(c.y - oy).toFixed(1)}L${(port - ox).toFixed(1)} ${(c.y - oy).toFixed(1)}C${(port - bend - ox).toFixed(1)} ${(c.y - oy).toFixed(1)} ${(plug + bend - ox).toFixed(1)} ${(hand.y - oy).toFixed(1)} ${(plug - ox).toFixed(1)} ${(hand.y - oy).toFixed(1)}`
+  return {
+    ...c,
+    cells,
+    ring,
+    wall: wall(c.x, c.y, ring, c.r * 1.3),
+    cable: d(0, 0),
+    ride: d(plug, hand.y),
+    hand,
+  }
+})
+
+const rings = [1.5, 2.05, 2.7].map((k) =>
+  corners(keeper.x, keeper.y, keeper.r * k)
+    .map((p) => p.map((n) => n.toFixed(0)).join(','))
+    .join(' '),
+)
+
+const tape = [
+  ['ok', 92],
+  ['ok', 70],
+  ['no', 104],
+  ['ok', 84],
+  ['ok', 58],
+  ['no', 78],
+] as const
+// Twice over, so the paper can feed six lines and land on the same picture.
+const feed = [...tape, ...tape]
+---
+
+<svg
+  class="art hero-art"
+  viewBox="0 0 860 720"
+  role="img"
+  aria-label="The kubemg keeper, a green hexagon with two eyes, holding three cables. Each cable comes out of a walled Kubernetes cluster. An arrow trying to get in from outside is stopped at the wall, and a strip of paper below the keeper records every call."
+>
+  <g class="rings">
+    {rings.map((points, i) => <polygon points={points} style={`opacity:${0.55 - i * 0.14}`} />)}
+  </g>
+
+  <g class="tape">
+    <path class="paper-edge" d="M168 452h170v252l-24-14-24 14-25-14-24 14-24-14-25 14-24-14z" transform="translate(-9 5)"></path>
+    <path class="paper" d="M168 452h170v252l-24-14-24 14-25-14-24 14-24-14-25 14-24-14z"></path>
+    <clipPath id="hero-paper"><rect x="168" y="477" width="170" height="182"></rect></clipPath>
+    <g clip-path="url(#hero-paper)">
+      <g class="print">
+        {
+          feed.map(([state, width], i) => (
+            <g transform={`translate(190 ${492 + (i - tape.length) * 30})`}>
+              <circle class={state === 'ok' ? 'dot-ok' : 'dot-no'} r="6" />
+              <rect class="ink-line" x="18" y="-4" width={width} height="8" rx="4" />
+            </g>
+          ))
+        }
+      </g>
+    </g>
+  </g>
+
+  {
+    clusters.map((c, i) => (
+      <g style={`--i:${i}`}>
+        <polygon
+          class="yard"
+          points={corners(c.x, c.y, c.ring).map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}
+        />
+        <path class="wall" d={c.wall} />
+        {c.cells
+          .filter((cell) => cell.deg !== 180)
+          .map((cell) => <Hex x={cell.x} y={cell.y} r={c.r} depth={0.34} />)}
+        <path class="cable-shade" d={c.cable} pathLength="1" transform="translate(-3 5)" />
+        <path class="cable" d={c.cable} pathLength="1" />
+        <g class="calls"><path d={c.cable} pathLength="1" /></g>
+        {c.cells
+          .filter((cell) => cell.deg === 180)
+          .map((cell) => <Hex class="agent" x={cell.x} y={cell.y} r={c.r} depth={0.34} tone="lime" />)}
+      </g>
+    ))
+  }
+
+  <g class="inbound">
+    <path class="dots" d="M902 318H842"></path>
+    <path class="stop" d="M796 304l28 28M824 304l-28 28"></path>
+  </g>
+
+  <Keeper {...keeper} arms look={[0.35, 0]} />
+
+  <g class="plugs">
+    {
+      clusters.map((c, i) => (
+        <g transform={`translate(${c.hand.x - 8} ${c.hand.y})`}>
+          <g class="plug-in" style={`--i:${i};offset-path:path('${c.ride}')`}>
+            <rect class="pin" x="0" y="-9" width="14" height="5" />
+            <rect class="pin" x="0" y="4" width="14" height="5" />
+            <rect class="plug" x="9" y="-15" width="26" height="30" rx="6" />
+          </g>
+        </g>
+      ))
+    }
+  </g>
+</svg>

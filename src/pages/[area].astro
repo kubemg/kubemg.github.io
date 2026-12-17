@@ -1,0 +1,109 @@
+---
+import Header from '../components/Header.astro'
+import Shot from '../components/Shot.astro'
+import AreaScene from '../components/art/AreaScene.astro'
+import { areas, type Area } from '../data/areas'
+import { links } from '../data/site'
+import Base from '../layouts/Base.astro'
+
+export function getStaticPaths() {
+  return areas.map((area, i) => ({
+    params: { area: area.slug },
+    props: { area, next: areas[(i + 1) % areas.length] },
+  }))
+}
+
+interface Props {
+  area: Area
+  next: Area
+}
+
+const { area, next } = Astro.props
+---
+
+<Base title={area.name} description={area.summary}>
+  <div class="band band-point area-band">
+    <Header />
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>{area.name}</h1>
+        <p class="lead">{area.summary}</p>
+        <p class="actions">
+          <a class="button button-main" href={area.guide.href}>{area.guide.label}</a>
+        </p>
+      </div>
+      <div class="scene"><AreaScene slug={area.slug} /></div>
+    </div>
+  </div>
+
+  <main id="main">
+    {
+      area.answers.map(({ question, answer, shot }) => (
+        <section class:list={['wrap', 'section', 'about', { narrow: shot.narrow }]}>
+          <div class="words">
+            <h2>{question}</h2>
+            <p>{answer}</p>
+          </div>
+          <Shot {...shot} sizes={shot.narrow ? '(min-width: 860px) 460px, 94vw' : undefined} />
+        </section>
+      ))
+    }
+
+    <section class="list-band">
+      <div class="wrap section">
+        <h2>What is in it</h2>
+        <ul>
+          {
+            area.capabilities.map((c) => (
+              <li>
+                <h3><a href={c.href}>{c.name}</a></h3>
+                <p>{c.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section onward">
+      <div>
+        <h2>Next: {next.name}</h2>
+        <p class="lead">{next.summary}</p>
+        <p class="actions">
+          <a class="button button-main" href={`/${next.slug}/`}>Go to {next.name}</a>
+          <a class="button button-quiet" href={links.quickstart}>Install kubemg</a>
+        </p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .area-band { --stage: light-dark(#59624d, #3f4738); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: center; gap: clamp(24px, 5vw, 72px); padding-block: 8px 5vw; }
+  .hero-copy { display: grid; gap: 26px; padding-bottom: 5vw; }
+  h1 { font-size: clamp(3.2rem, 8vw, 6.5rem); }
+
+  .about { display: grid; gap: clamp(36px, 5vw, 64px); }
+  .about + .about { padding-top: 0; }
+  .words { display: grid; gap: 22px; }
+  .words p { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.55; max-width: 38em; text-wrap: pretty; }
+  .about h2 { font-size: clamp(2rem, 3.6vw, 3rem); }
+  .narrow { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: center; gap: clamp(36px, 8vw, 120px); }
+
+  .list-band { background: var(--panel); }
+  .list-band ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(32px, 4vw, 48px) clamp(40px, 7vw, 104px); margin-top: clamp(36px, 5vw, 60px); }
+  .list-band h2 { font-size: clamp(2rem, 3.6vw, 3rem); }
+  .list-band li { display: grid; gap: 8px; align-content: start; }
+  .list-band h3 { font-size: 1.4375rem; letter-spacing: -0.018em; }
+  .list-band p { max-width: 34em; color: var(--quiet); }
+
+  .onward > div { display: grid; gap: 20px; }
+  .onward .actions { margin-top: 8px; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .narrow { grid-template-columns: minmax(0, 1fr); }
+    .hero-copy { padding-bottom: 0; }
+    .scene { max-width: 440px; }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+// The keeper is the kubemg mark as a character: the hexagon with two solder-slot
+// eyes. Proportions come from brand/kubemg-mark.svg, where the body's radius is 34.
+import Hex from './Hex.astro'
+
+interface Props {
+  x: number
+  y: number
+  r: number
+  /** Where the eyes point, as a share of the eye's own width. */
+  look?: [number, number]
+  /** Draw the mark's own three arms. Scenes that need other arms pass a slot. */
+  arms?: boolean
+  /** Brows drawn together, for when something is being refused. */
+  stern?: boolean
+}
+
+const { x, y, r, look = [0, 0], arms = false, stern = false } = Astro.props
+const s = r / 34
+const eyeY = y + look[1] * 7 * s
+const eyes = [x - 8 * s, x + 9 * s].map((ex) => ex + look[0] * 7 * s)
+const armPaths = [
+  `M${x + 20 * s} ${y - 13 * s}L${x + 50 * s} ${y - 28 * s}`,
+  `M${x + 24 * s} ${y}L${x + 50 * s} ${y}`,
+  `M${x + 20 * s} ${y + 13 * s}L${x + 50 * s} ${y + 28 * s}`,
+]
+const hands: [number, number][] = [
+  [x + 52 * s, y - 28 * s],
+  [x + 50 * s, y],
+  [x + 52 * s, y + 28 * s],
+]
+// Outer end high, inner end low, resting on the top of each eye.
+const brows = eyes.map((ex, i) => {
+  const inward = i === 0 ? 1 : -1
+  return `M${ex - inward * 6.4 * s} ${eyeY - 12 * s}L${ex + inward * 5.2 * s} ${eyeY - 5.6 * s}`
+})
+---
+
+<g class="keeper">
+  {
+    arms && (
+      <>
+        <g class="arm-shade" stroke-width={9 * s}>
+          {armPaths.map((d) => <path d={d} transform={`translate(${-2.6 * s} ${1.5 * s})`} />)}
+        </g>
+        <g class="arm" stroke-width={9 * s}>
+          {armPaths.map((d) => <path d={d} />)}
+        </g>
+        {hands.map(([hx, hy]) => <Hex x={hx} y={hy} r={11 * s} depth={0.5} tone="lime" />)}
+      </>
+    )
+  }
+  <slot name="behind" />
+  <Hex x={x} y={y} r={r} depth={0.4} tone="lime" />
+  <g class="face">
+    {
+      eyes.map((ex) => (
+        <rect class="eye" x={ex - 3.5 * s} y={eyeY - 7 * s} width={7 * s} height={14 * s} rx={3.5 * s} />
+      ))
+    }
+    {
+      stern && (
+        <g class="brows" stroke-width={4.4 * s}>
+          {/* Lime above the brow hides the round top of the eye, which is what makes it a frown. */}
+          {brows.map((d) => <path class="lid" d={d} transform={`translate(0 ${-3.4 * s})`} />)}
+          {brows.map((d) => <path d={d} />)}
+        </g>
+      )
+    }
+  </g>
+  <slot />
+</g>

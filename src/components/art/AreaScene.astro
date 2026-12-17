@@ -1,0 +1,23 @@
+---
+import type { Area } from '../../data/areas'
+import AccessScene from './AccessScene.astro'
+import AuditScene from './AuditScene.astro'
+import ObserveScene from './ObserveScene.astro'
+import OperateScene from './OperateScene.astro'
+import ProtectScene from './ProtectScene.astro'
+
+interface Props {
+  slug: Area['slug']
+}
+
+const scenes = {
+  access: AccessScene,
+  operate: OperateScene,
+  observe: ObserveScene,
+  audit: AuditScene,
+  protect: ProtectScene,
+}
+const Scene = scenes[Astro.props.slug]
+---
+
+<Scene />

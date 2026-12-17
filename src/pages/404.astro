@@ -1,0 +1,25 @@
+---
+import Header from '../components/Header.astro'
+import { links } from '../data/site'
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Page not found" hidden>
+  <div class="band band-point">
+    <Header />
+    <main id="main" class="wrap lost">
+      <h1>There is no page here</h1>
+      <p class="lead">
+        The address may have a typo, or the page may have moved. Guides live in the documentation.
+      </p>
+      <p class="actions">
+        <a class="button button-main" href="/">Go to the home page</a>
+        <a class="button button-quiet" href={links.docs}>Open the documentation</a>
+      </p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .lost { display: grid; gap: 26px; padding-block: clamp(48px, 8vw, 120px) 22vw; }
+</style>

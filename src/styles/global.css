@@ -1,0 +1,116 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/commit-mono/latin-400.css';
+@import './art.css';
+
+:root {
+  color-scheme: light dark;
+
+  --ink: #14161a;
+  --moss: #3a4033;
+  --bone: #f2f3ef;
+  --lime: #bff23c;
+  --rust: #d1553c;
+
+  --page: light-dark(#ffffff, #14161a);
+  --panel: light-dark(#f2f3ef, #1d2025);
+  --text: light-dark(#14161a, #f2f3ef);
+  --quiet: light-dark(#4d5446, #b3b9a8);
+  --line: light-dark(#d5d9cc, #3a4033);
+  --link: light-dark(#476009, #bff23c);
+  --band: light-dark(#3a4033, #2b3026);
+  --code: light-dark(#14161a, #0f1114);
+
+  --gutter: clamp(20px, 4vw, 48px);
+  --radius: 8px;
+  --sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --mono: 'Commit Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 24px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 1.125rem/1.6 var(--sans);
+  overflow-x: clip;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure, pre, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+
+h1, h2, h3 { font-stretch: 108%; line-height: 1.04; letter-spacing: -0.028em; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 5.3vw, 4.5rem); font-weight: 780; }
+h2 { font-size: clamp(2.1rem, 4.2vw, 3.5rem); font-weight: 760; }
+h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.012em; line-height: 1.25; }
+code, pre { font-family: var(--mono); font-size: 0.875em; font-variant-ligatures: none; }
+
+.wrap { width: min(100%, 1240px); margin-inline: auto; padding-inline: var(--gutter); }
+.lead { color: var(--quiet); font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.5; max-width: 34em; text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.section { padding-block: clamp(72px, 10vw, 136px); }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 680;
+  font-size: 1.0625rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+}
+.button-main { background: var(--lime); color: var(--ink); border-color: light-dark(#6f9118, var(--lime)); }
+.button-main:hover { background: #d3ff5c; }
+.button-quiet { color: var(--text); border-color: var(--line); }
+.button-quiet:hover { border-color: var(--text); }
+
+/* The moss band. Its lower edge comes to a point, like the corner of a bastion. */
+.band {
+  --text: #f2f3ef;
+  --quiet: #cdd2c2;
+  --line: #79836a;
+  --link: #bff23c;
+  position: relative;
+  isolation: isolate;
+  color: var(--text);
+}
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--band);
+}
+.band-point::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7vw), 68% 100%, 0 calc(100% - 10vw)); }
+.band .button-main { border-color: var(--lime); }
+
+.lockup { display: inline-flex; align-items: center; gap: calc(var(--mark) * 0.3); color: inherit; }
+.lockup svg { height: var(--mark); width: auto; color: var(--lime); }
+.lockup span { font-size: calc(var(--mark) * 0.86); font-weight: 700; letter-spacing: -0.038em; line-height: 1; }
+
+.skip { position: absolute; left: -999px; top: 8px; z-index: 10; background: var(--lime); color: var(--ink); padding: 10px 16px; border-radius: var(--radius); }
+.skip:focus { left: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Screenshots come in both themes. A hidden lazy image is never downloaded. */
+.on-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .on-light { display: none; }
+  :root:not([data-theme='light']) .on-dark { display: block; }
+}
+:root[data-theme='dark'] .on-light { display: none; }
+:root[data-theme='dark'] .on-dark { display: block; }

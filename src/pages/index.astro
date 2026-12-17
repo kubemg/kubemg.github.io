@@ -1,0 +1,178 @@
+---
+import CallTrace from '../components/CallTrace.astro'
+import Header from '../components/Header.astro'
+import Install from '../components/Install.astro'
+import Shot from '../components/Shot.astro'
+import AreaScene from '../components/art/AreaScene.astro'
+import HeroScene from '../components/art/HeroScene.astro'
+import { areas } from '../data/areas'
+import { release } from '../data/release'
+import { links } from '../data/site'
+import Base from '../layouts/Base.astro'
+---
+
+<Base>
+  <div class="band band-point hero">
+    <Header />
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1><span>No inbound ports.</span> Every call on the record.</h1>
+        <p class="lead">
+          kubemg is an open source gateway and console for your Kubernetes clusters. Each cluster
+          connects out to it, people come in through it, and nobody needs a route to an API server.
+        </p>
+        <p class="actions">
+          <a class="button button-main" href={links.quickstart}>Get started</a>
+          <a class="button button-quiet" href={links.repo}>View on GitHub</a>
+        </p>
+      </div>
+      <div class="hero-scene"><HeroScene /></div>
+    </div>
+  </div>
+
+  <main id="main">
+    <section class="wrap section trace">
+      <div class="intro">
+        <h2>Follow a call</h2>
+        <p class="lead">
+          kubectl and the console take the same road to a cluster. Pick a command to see how far it
+          gets, and who stops it.
+        </p>
+      </div>
+      <CallTrace />
+    </section>
+
+    <div class="areas">
+      {
+        areas.map((area) => (
+          <section class="wrap area">
+            <div class="scene"><AreaScene slug={area.slug} /></div>
+            <div class="copy">
+              <h2>{area.name}</h2>
+              <p class="lead">{area.summary}</p>
+              <p>
+                <a class="button button-main" href={`/${area.slug}/`} aria-label={`Learn more about ${area.name.toLowerCase()}`}>
+                  Learn more
+                </a>
+              </p>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="wrap section console">
+      <h2>One console over the fleet</h2>
+      <Shot
+        name="fleet"
+        alt="The fleet overview: what is waiting on an administrator, refused calls in the last 24 hours, capacity per cluster and how each cluster is linked."
+        caption="The fleet overview opens on what needs somebody: dropped tunnels, refused calls, agents that are behind."
+      />
+    </section>
+
+    <section class="wrap section release">
+      <div class="notes">
+        <h2>New in {release.version}</h2>
+        <ul>
+          {
+            release.notes.map((note) => (
+              <li>
+                <h3>{note.href ? <a href={note.href}>{note.name}</a> : note.name}</h3>
+                <p>{note.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p><a class="button button-quiet" href={links.releases}>Read the release notes</a></p>
+      </div>
+      <Shot {...release.shot} sizes="(min-width: 1240px) 640px, (min-width: 980px) 54vw, 94vw" />
+    </section>
+
+    <section class="install-band">
+      <div class="wrap section"><Install /></div>
+    </section>
+
+    <section class="wrap section plain">
+      <div>
+        <h2>Know what you are trusting</h2>
+        <p>
+          The agent may act for the people you let in, up to cluster administrator, and it does what
+          the kubemg server tells it. So the server and its tunnels together are as powerful as a cluster administrator
+          everywhere they reach. Guard that server first.
+        </p>
+        <p>
+          The <a href={links.threatModel}>threat model</a> walks through what an attacker gets from
+          each thing that can leak. The <a href={links.checklist}>production checklist</a> says what
+          to do before going live.
+        </p>
+      </div>
+      <div>
+        <h2>Open source, all of it</h2>
+        <p>
+          There is no licence key and no closed part. The server and console are
+          AGPL-3.0. The agent and the command line are Apache-2.0, so your security team can read,
+          build and vendor the part that runs in your cluster.
+        </p>
+        <p>
+          Ask a question in <a href={links.discussions}>Discussions</a>, report a problem in{' '}
+          <a href={links.issues}>Issues</a>, or start with the{' '}
+          <a href={links.contributing}>contributing guide</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+    padding-block: clamp(20px, 3vw, 44px) 5vw;
+  }
+  .hero-copy { display: grid; gap: 28px; padding-bottom: 6vw; }
+  .hero h1 { font-size: clamp(2.5rem, 4.25vw, 3.8rem); }
+  .hero h1 span { display: block; }
+  .hero-scene { margin-right: calc(var(--gutter) * -0.5); }
+
+  .intro { display: grid; gap: 18px; margin-bottom: clamp(32px, 5vw, 56px); }
+  .trace { padding-top: clamp(56px, 7vw, 96px); }
+
+  .area {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+    align-items: center;
+    gap: clamp(32px, 7vw, 104px);
+    padding-block: clamp(36px, 5vw, 64px);
+  }
+  .area:nth-child(even) { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); }
+  .area:nth-child(even) .scene { order: 2; }
+  .copy { display: grid; gap: 22px; }
+  .copy h2 { font-size: clamp(2.6rem, 5.3vw, 4.5rem); }
+
+  .console { display: grid; gap: clamp(32px, 4vw, 52px); }
+  .release { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 88px); align-items: center; padding-top: 0; }
+  .notes { display: grid; gap: 32px; }
+  .notes ul { display: grid; gap: 24px; }
+  .notes li { display: grid; gap: 6px; }
+  .notes li p { color: var(--quiet); max-width: 34em; }
+
+  .install-band { background: var(--panel); }
+
+  .plain { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 7vw, 104px); }
+  .plain > div { display: grid; gap: 20px; align-content: start; }
+  .plain h2 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); }
+  .plain p { max-width: 36em; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .plain, .release { grid-template-columns: minmax(0, 1fr); }
+    .hero-copy { padding-bottom: 0; }
+  }
+  @media (max-width: 640px) {
+    .area, .area:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+    .area:nth-child(even) .scene { order: 0; }
+    .area { gap: 24px; }
+    .scene { max-width: 440px; }
+  }
+</style>

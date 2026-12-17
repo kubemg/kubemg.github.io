@@ -1,0 +1,66 @@
+---
+import { areas } from '../data/areas'
+import { links } from '../data/site'
+import GitHubIcon from './GitHubIcon.astro'
+import Lockup from './Lockup.astro'
+import MotionToggle from './MotionToggle.astro'
+
+const path = Astro.url.pathname
+const items = [
+  ...areas.map((a) => ({ label: a.name, href: `/${a.slug}/` })),
+  { label: 'Docs', href: links.docs },
+]
+---
+
+<header class="wrap top">
+  <a class="home" href="/" aria-label="kubemg home"><Lockup /></a>
+  <div class="right">
+  <nav class="wide" aria-label="Main">
+    {
+      items.map((i) => (
+        <a href={i.href} aria-current={path === i.href ? 'page' : undefined}>
+          {i.label}
+        </a>
+      ))
+    }
+    <a class="gh" href={links.repo} aria-label="kubemg on GitHub"><GitHubIcon /></a>
+  </nav>
+  <details class="small">
+    <summary>Menu</summary>
+    <nav aria-label="Main">
+      {
+        items.map((i) => (
+          <a href={i.href} aria-current={path === i.href ? 'page' : undefined}>
+            {i.label}
+          </a>
+        ))
+      }
+      <a href={links.repo}>GitHub</a>
+    </nav>
+  </details>
+  <MotionToggle />
+  </div>
+</header>
+
+<style>
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 22px; position: relative; z-index: 5; }
+  .right { display: flex; align-items: center; gap: 4px; }
+  .home { color: var(--text); text-decoration: none; padding-block: 6px; }
+  .wide { display: flex; align-items: center; gap: clamp(4px, 1vw, 14px); }
+  nav a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 1.0625rem; padding: 10px; border-radius: 6px; }
+  .wide a { border-bottom: 3px solid transparent; border-radius: 0; padding-bottom: 7px; }
+  .wide a:hover { border-color: var(--line); }
+  .wide a[aria-current] { border-color: var(--lime); }
+  .wide .gh { display: grid; padding-bottom: 10px; border: 0; }
+  .gh:hover { color: var(--lime); }
+  .small { display: none; }
+  summary { list-style: none; cursor: pointer; font-weight: 650; padding: 10px 16px; border: 1.5px solid var(--line); border-radius: var(--radius); }
+  summary::-webkit-details-marker { display: none; }
+  .small nav { position: absolute; right: var(--gutter); top: 76px; display: grid; width: min(260px, 80vw); padding: 10px; background: var(--ink); border-radius: 12px; box-shadow: 0 18px 50px rgb(0 0 0 / 0.4); }
+  .small nav a { padding: 12px 14px; }
+  .small nav a[aria-current] { color: var(--lime); }
+  @media (max-width: 860px) {
+    .wide { display: none; }
+    .small { display: block; }
+  }
+</style>

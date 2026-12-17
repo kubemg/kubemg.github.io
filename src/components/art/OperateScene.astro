@@ -1,0 +1,30 @@
+---
+import Hex from './Hex.astro'
+import Keeper from './Keeper.astro'
+import Stage from './Stage.astro'
+
+const r = 23
+const pods = [0, 1, 2].flatMap((row) =>
+  Array.from({ length: row === 1 ? 4 : 5 }, (_, col) => ({
+    x: 246 + col * 46 + (row === 1 ? 23 : 0),
+    y: 262 + row * 40,
+    tone: row === 1 && col === 2 ? ('rust' as const) : ('sage' as const),
+  })),
+).reverse()
+const sick = pods.find((p) => p.tone === 'rust')!
+---
+
+<Stage label="The keeper leaning over the top of a console window. Inside are the pods of a workload, all green except one in red, which comes back green.">
+  <Keeper x={286} y={124} r={92} look={[0.1, 0.55]} />
+  <rect class="bone-under-fill" x="80" y="201" width="402" height="214" rx="16"></rect>
+  <rect class="bone-fill" x="94" y="192" width="402" height="214" rx="16"></rect>
+  <path class="screen" d="M106 222h378v160a12 12 0 0 1-12 12H118a12 12 0 0 1-12-12z"></path>
+  <g class="window-dots"><circle cx="116" cy="207" r="5"></circle><circle cx="133" cy="207" r="5"></circle><circle cx="150" cy="207" r="5"></circle></g>
+  <g class="tree">
+    {[58, 44, 66, 38, 52].map((w, i) => <rect x="124" y={244 + i * 28} width={w} height="9" rx="4.5" class={i === 1 ? 'on' : undefined} />)}
+  </g>
+  {pods.map((p) => <Hex {...p} r={r} depth={0.3} />)}
+  <Hex class="healed" x={sick.x} y={sick.y} r={r} depth={0.3} tone="sage" />
+  <Hex x={196} y={194} r={27} depth={0.5} tone="lime" />
+  <Hex class="tap" x={376} y={194} r={27} depth={0.5} tone="lime" />
+</Stage>

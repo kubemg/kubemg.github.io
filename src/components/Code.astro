@@ -1,0 +1,34 @@
+---
+interface Props {
+  text: string
+}
+const { text } = Astro.props
+---
+
+<div class="code">
+  <pre><code>{text}</code></pre>
+  <button type="button" data-copy={text} hidden>Copy</button>
+</div>
+
+<style>
+  .code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; background: var(--code); color: #f2f3ef; border-radius: 12px; border: 1px solid light-dark(transparent, #3a4033); }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 20px 8px 20px 24px; line-height: 1.75; font-size: 0.9375rem; border-radius: 12px; }
+  pre code { font-size: inherit; }
+  button { margin: 14px 14px 14px 8px; font: 620 0.9375rem/1 var(--sans); min-height: 36px; padding: 0 14px; color: #f2f3ef; background: #2b3026; border: 1px solid #59624d; border-radius: 6px; cursor: pointer; }
+  button:hover { border-color: var(--lime); }
+</style>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    button.hidden = false
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '')
+        button.textContent = 'Copied'
+      } catch {
+        button.textContent = 'Select the text to copy it'
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 2000)
+    })
+  }
+</script>

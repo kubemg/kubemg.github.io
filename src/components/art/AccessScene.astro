@@ -1,0 +1,34 @@
+---
+import Hex from './Hex.astro'
+import Keeper from './Keeper.astro'
+import Stage from './Stage.astro'
+import { corners } from './geometry'
+
+const bow = { x: 408, y: 138, r: 62 }
+const ring = corners(bow.x, bow.y, bow.r)
+const outline = `M${ring.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`
+const shaft = 'M397 196h22v48h34v20h-34v22h24v20h-24v86h-22z'
+---
+
+<Stage label="The keeper holding a key as tall as itself. The head of the key is a clock, with part of its time used up.">
+  <Keeper x={202} y={246} r={98} look={[0.5, -0.15]}>
+    <Fragment slot="behind">
+      <path class="arm-shade" stroke-width="26" d="M262 300L384 318" transform="translate(-8 5)"></path>
+      <path class="arm" stroke-width="26" d="M262 300L384 318"></path>
+    </Fragment>
+  </Keeper>
+  <g class="key">
+    <g class="bone-under" transform="translate(-12 7)">
+      <path d={shaft}></path>
+      <path d={outline} class="bow"></path>
+    </g>
+    <g class="bone-face">
+      <path d={shaft}></path>
+      <path d={outline} class="bow"></path>
+    </g>
+    <path d={outline} class="bow time-left" pathLength="100"></path>
+    <path class="clock-hands hour" d="M408 138L430 151"></path>
+    <path class="clock-hands minute" d="M408 138V108"></path>
+  </g>
+  <Hex x={396} y={322} r={30} depth={0.5} tone="lime" />
+</Stage>

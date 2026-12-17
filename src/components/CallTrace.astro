@@ -1,0 +1,173 @@
+---
+// Four calls and how far each one gets. Plain radio buttons and :has(), no script.
+// The stops, the messages and the fields of a record follow the proxy's own
+// order: identity, grant, guardrail, tunnel, then the cluster's RBAC.
+type State = 'pass' | 'stop' | 'none'
+
+const stops = ['Who is calling', 'Their grant', 'Guardrails', 'The tunnel', 'The cluster’s RBAC']
+
+interface Call {
+  id: string
+  command: string
+  answers: string[]
+  stoppedAt?: number
+  record: { user: string; verb: string; resource: string; namespace: string; status: number; by: string }
+}
+
+const calls: Call[] = [
+  {
+    id: 'list',
+    command: 'kubectl get pods -n payments',
+    answers: ['dana', 'view on payments', 'No rule matches', 'Opened by the cluster', 'view may list pods'],
+    record: { user: 'dana', verb: 'list', resource: 'pods', namespace: 'payments', status: 200, by: 'Allowed' },
+  },
+  {
+    id: 'scope',
+    command: 'kubectl get pods -n billing',
+    answers: ['dana', 'namespace billing is outside your granted scope'],
+    stoppedAt: 1,
+    record: { user: 'dana', verb: 'list', resource: 'pods', namespace: 'billing', status: 403, by: 'Refused by kubemg' },
+  },
+  {
+    id: 'guard',
+    command: 'kubectl delete ns payments',
+    answers: ['omar', 'cluster-admin', 'Blocked by the rule “Block namespace deletion”'],
+    stoppedAt: 2,
+    record: { user: 'omar', verb: 'delete', resource: 'namespaces', namespace: 'payments', status: 403, by: 'Refused by kubemg' },
+  },
+  {
+    id: 'rbac',
+    command: 'kubectl delete pod api-7d9 -n payments',
+    answers: ['dana', 'view on payments', 'No rule matches', 'Opened by the cluster', 'view may not delete pods'],
+    stoppedAt: 4,
+    record: { user: 'dana', verb: 'delete', resource: 'pods', namespace: 'payments', status: 403, by: 'Refused by the cluster' },
+  },
+]
+
+const stateOf = (call: Call, i: number): State => {
+  if (call.stoppedAt === undefined || i < call.stoppedAt) return 'pass'
+  return i === call.stoppedAt ? 'stop' : 'none'
+}
+---
+
+<div class="trace">
+  <fieldset>
+    <legend class="sr">Choose a command</legend>
+    {
+      calls.map((call, i) => (
+        <label>
+          <input type="radio" name="call" value={call.id} checked={i === 0} />
+          <code>{call.command.split(/ (?=-n )/).map((part) => <span>{part} </span>)}</code>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <div class="runs">
+  {
+    calls.map((call) => (
+      <div class="run" data-call={call.id}>
+        <ol>
+          {stops.map((stop, i) => {
+            const state = stateOf(call, i)
+            return (
+              <li class={state}>
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <polygon points="24,4 41.3,14 41.3,34 24,44 6.7,34 6.7,14" />
+                  {state === 'pass' && <path d="M16 25l6 6 11-13" />}
+                  {state === 'stop' && <path d="M17 17l14 14M31 17L17 31" />}
+                </svg>
+                <div>
+                  <h3>{stop}</h3>
+                  <p>{call.answers[i] ?? 'Never asked'}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    ))
+  }
+  </div>
+
+  <div class="trail">
+    <h3>What the audit trail keeps</h3>
+    <ul>
+      {
+        calls.map(({ id, record }) => (
+          <li data-call={id}>
+            <span class={`status ${record.status < 400 ? 'ok' : 'no'}`}>{record.status}</span>
+            <span class="what">
+              <b>{record.user}</b> {record.verb} {record.resource}
+            </span>
+            <span class="where">{record.namespace}</span>
+            <span class="by">{record.by}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .trace { display: grid; gap: clamp(32px, 4vw, 52px); }
+
+  fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+  label { position: relative; display: flex; align-items: center; min-height: 60px; padding: 12px 18px; border-radius: var(--radius); background: var(--code); color: #f2f3ef; cursor: pointer; line-height: 1.4; box-shadow: inset 0 0 0 1px light-dark(transparent, #3a4033); }
+  label code { font-size: 0.9375rem; overflow-wrap: anywhere; }
+  label span { display: inline-block; white-space: pre; }
+  label::before { content: ''; position: absolute; inset: -5px; border: 3px solid transparent; border-radius: 12px; }
+  label:hover::before { border-color: var(--line); }
+  label:has(:checked)::before { border-color: light-dark(#6f9118, #bff23c); }
+  label:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 7px; }
+  input { position: absolute; opacity: 0; pointer-events: none; }
+
+  /* Every run shares one cell, so choosing another never moves the page. */
+  .runs { display: grid; }
+  .run { grid-area: 1 / 1; visibility: hidden; }
+  .trace:has([value='list']:checked) .run[data-call='list'],
+  .trace:has([value='scope']:checked) .run[data-call='scope'],
+  .trace:has([value='guard']:checked) .run[data-call='guard'],
+  .trace:has([value='rbac']:checked) .run[data-call='rbac'] { visibility: visible; }
+
+  ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  ol li { position: relative; display: grid; gap: 16px; padding-right: 20px; align-content: start; }
+  ol li:not(:last-child)::before { content: ''; position: absolute; top: 33px; left: 34px; right: 0; border-top: 6px solid light-dark(#8db822, #bff23c); }
+  ol li.stop::before, ol li.none::before { border-top: 6px dotted var(--line) !important; }
+  svg { position: relative; width: 72px; height: 72px; margin-left: -6px; }
+  polygon { fill: #bff23c; stroke: light-dark(#6f9118, #bff23c); stroke-width: 3; stroke-linejoin: round; }
+  svg path { fill: none; stroke: #14161a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .stop polygon { fill: var(--rust); stroke: var(--rust); }
+  .stop svg path { stroke: #fff; }
+  .none polygon { fill: var(--page); stroke: var(--line); }
+  .none h3, .none p { color: var(--quiet); }
+  ol h3 { font-size: 1.125rem; }
+  ol p { font-size: 1.0625rem; line-height: 1.4; color: var(--quiet); margin-top: 4px; text-wrap: pretty; }
+  .stop p { color: light-dark(#a53720, #f0907b); font-weight: 600; }
+
+  .trail { display: grid; gap: 14px; }
+  .trail ul { border-radius: 12px; background: var(--panel); padding: 8px; }
+  .trail li { display: grid; grid-template-columns: 64px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.3fr); align-items: baseline; gap: 16px; padding: 12px 16px; border-radius: 7px; font-size: 1.0625rem; line-height: 1.35; }
+  .status { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ok { color: light-dark(#37692a, #9bcf8a); }
+  .no { color: light-dark(#a53720, #f0907b); }
+  .where, .by { color: var(--quiet); }
+  .trace:has([value='list']:checked) .trail [data-call='list'],
+  .trace:has([value='scope']:checked) .trail [data-call='scope'],
+  .trace:has([value='guard']:checked) .trail [data-call='guard'],
+  .trace:has([value='rbac']:checked) .trail [data-call='rbac'] { background: var(--page); box-shadow: 0 0 0 1.5px var(--line); }
+
+  @media (max-width: 760px) {
+    ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    ol li { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; padding: 0 0 22px; }
+    ol li:not(:last-child)::before { top: 50px; bottom: -6px; left: 25px; right: auto; border-top: 0 !important; border-left: 6px solid light-dark(#8db822, #bff23c); }
+    ol li.stop::before, ol li.none::before { border-left: 6px dotted var(--line) !important; }
+    svg { width: 56px; height: 56px; margin: 0; }
+    ol li > div { padding-top: 6px; }
+  }
+  @media (max-width: 640px) {
+    .trail li { grid-template-columns: 48px minmax(0, 1fr); gap: 2px 14px; }
+    .where, .by { grid-column: 2; }
+  }
+</style>

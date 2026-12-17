@@ -1,0 +1,16 @@
+---
+// The moss hexagon every area illustration stands on.
+import { corners } from './geometry'
+
+interface Props {
+  label: string
+}
+
+const { label } = Astro.props
+const points = corners(280, 236, 216).map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')
+---
+
+<svg class="art" viewBox="0 0 560 472" role="img" aria-label={label}>
+  <polygon class="stage" points={points} stroke-width="14" stroke-linejoin="round"></polygon>
+  <slot />
+</svg>

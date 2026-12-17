@@ -1,0 +1,47 @@
+---
+// The drawings move for as long as the page is open, so there has to be a way to
+// stop them. The choice is kept, and Base.astro applies it before the first paint.
+---
+
+<button class="motion" type="button" aria-pressed="false" aria-label="Pause the animations" title="Pause the animations" hidden>
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+    <path class="pause" d="M8 5v14M16 5v14"></path>
+    <path class="go" d="M8 5l11 7-11 7z"></path>
+  </svg>
+</button>
+
+<script>
+  const root = document.documentElement
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.motion')) {
+    const show = () => button.setAttribute('aria-pressed', String(root.dataset.motion === 'off'))
+    button.hidden = false
+    show()
+    button.addEventListener('click', () => {
+      if (root.dataset.motion === 'off') delete root.dataset.motion
+      else root.dataset.motion = 'off'
+      try {
+        localStorage.setItem('kubemg.motion', root.dataset.motion ?? 'on')
+      } catch {
+        // Storage can be blocked. The button still works for this page.
+      }
+      show()
+    })
+  }
+
+  // A drawing nobody can see does not need to run.
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) entry.target.classList.toggle('away', !entry.isIntersecting)
+  })
+  for (const art of document.querySelectorAll('.art')) seen.observe(art)
+</script>
+
+<style>
+  .motion { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 6px; color: var(--text); cursor: pointer; }
+  .motion[hidden] { display: none; }
+  .motion:hover { color: var(--lime); }
+  path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .go { display: none; fill: currentColor; }
+  [aria-pressed='true'] .go { display: block; }
+  [aria-pressed='true'] .pause { display: none; }
+  @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
+</style>

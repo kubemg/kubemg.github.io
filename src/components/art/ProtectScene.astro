@@ -1,0 +1,35 @@
+---
+import Hex from './Hex.astro'
+import Keeper from './Keeper.astro'
+import Stage from './Stage.astro'
+import { honeycomb } from './geometry'
+
+const cells = honeycomb(128, 330, 30)
+// Three of the rules in the starter set, each refused in turn.
+const commands = ['delete ns prod', 'rm -rf /', 'delete crd']
+---
+
+<Stage label="The keeper, frowning, holding up a no-entry shield in front of a cluster. The command delete ns prod stops against it.">
+  <Keeper x={212} y={190} r={92} look={[0.55, 0.12]} stern>
+    <Fragment slot="behind">
+      <path class="arm-shade" stroke-width="26" d="M268 238L336 252" transform="translate(-8 5)"></path>
+      <path class="arm" stroke-width="26" d="M268 238L336 252"></path>
+    </Fragment>
+  </Keeper>
+  {cells.map((c) => <Hex x={c.x} y={c.y} r={30} depth={0.34} />)}
+  <g class="shield">
+    <Hex x={352} y={250} r={78} depth={0.22} tone="rust" />
+    <rect class="bone-fill" x="308" y="237" width="88" height="26" rx="5"></rect>
+  </g>
+  <g class="impact"><path d="M432 196l14-20M444 222l24-10M442 296l22 12"></path></g>
+  <g transform="translate(425 230)">
+    {
+      commands.map((command, i) => (
+        <g class="command" style={`--i:${i}`}>
+          <rect class="chip" width={30 + command.length * 9} height="44" rx="10" />
+          <text class="chip-text" x="15" y="27">{command}</text>
+        </g>
+      ))
+    }
+  </g>
+</Stage>
